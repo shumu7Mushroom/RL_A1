@@ -34,17 +34,9 @@ python task2_policy_iteration.py
 python task3_monte_carlo.py
 ```
 
-The commands create `results/task1/`, `results/task2/`, and `results/task3/` beside the scripts. Generated outputs are not additional source files required to run the submission. Each task runs independently; Task 2 computes its own VI comparison, and Task 3 computes its own PI benchmark. No pre-existing results are needed for these three commands.
+The commands create `results/task1/`, `results/task2/`, and `results/task3/` beside the scripts. 
 
-For the reported Figure 3, leave the default training settings unchanged and **do not pass `--episodes`**. Passing this option changes the checkpoint schedule even if the supplied budget is 20000.
-
-Existing output files with the same names are overwritten. Each script supports `--output-dir`. To keep all generated outputs outside this four-file submission directory, run instead:
-
-```bash
-python task1_value_iteration.py --output-dir ../a1-results/task1
-python task2_policy_iteration.py --output-dir ../a1-results/task2
-python task3_monte_carlo.py --output-dir ../a1-results/task3
-```
+Existing output files with the same names are overwritten. Each script supports `--output-dir`.
 
 ### Regenerate Table 2 only
 
