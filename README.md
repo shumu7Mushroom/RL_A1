@@ -1,6 +1,6 @@
 # MH6832 Assignment 1: Portfolio Optimization in a Binomial Market
 
-This submission contains exactly four source/document files: this README and three independent Python scripts. Each script includes its own configuration and environment implementation. It does not import either of the other task scripts, `config.py`, or `environment.py`.
+This submission contains exactly four source/document files: this README and three independent Python scripts. Each script includes its own configuration and environment implementation. 
 
 | File | Task and deliverables |
 |---|---|
@@ -10,19 +10,21 @@ This submission contains exactly four source/document files: this README and thr
 
 ## Dependencies and setup
 
-Use Python 3.11. The recorded experiments used Python 3.11.15, NumPy 2.4.6 and Matplotlib 3.11.1. No GPU, external dataset, Gym, or PyTorch is needed.
+Use Python 3.11. The recorded experiments used Python 3.11.15, NumPy 2.4.6 and Matplotlib 3.11.1.
 
-Run every command below **from the directory containing this README and the three scripts** (`a1/a1/` in the working project).
-
-Create a virtual environment outside the submission directory, activate it, and install the dependencies:
+Environment preparation:
 
 ```bash
-python3.11 -m venv ../a1-venv
-source ../a1-venv/bin/activate
-python -m pip install numpy==2.4.6 matplotlib==3.11.1
+conda create -n rl python=3.11.15
+conda activate rl
+python -r requirement.txt
 ```
+Project clone:
 
-On Windows, activate using `..\a1-venv\Scripts\activate` in Command Prompt or `..\a1-venv\Scripts\Activate.ps1` in PowerShell.
+```bash
+git clone https://github.com/shumu7Mushroom/RL_A1
+cd RL_A1
+```
 
 ## Reproduce the reported results
 
