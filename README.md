@@ -1,32 +1,35 @@
 # MH6832 Assignment 1: Portfolio Optimization in a Binomial Market
 
-This submission contains exactly four source/document files: this README and three independent Python scripts. Each script includes its own configuration and environment implementation. 
+Each task is a standalone Python script with its configuration and environment included.
 
-| File | Task and deliverables |
+| Script | Purpose |
 |---|---|
-| `task1_value_iteration.py` | Synchronous value iteration; Figure 1 |
-| `task2_policy_iteration.py` | Policy iteration; Figure 2, Table 1, and comparison with value iteration |
-| `task3_monte_carlo.py` | First-visit Monte Carlo control with exploring starts and two fixed epsilon-greedy policies; Figure 3 and Table 2 |
+| `task1_value_iteration.py` | Value iteration; generates Figure 1 |
+| `task2_policy_iteration.py` | Policy iteration; generates Figure 2 and Table 1 |
+| `task3_monte_carlo.py` | First-visit Monte Carlo control using exploring starts and epsilon-greedy exploration; generates Figure 3 and Table 2 |
 
-## Dependencies and setup
+## Setup
 
-Use Python 3.11. The recorded experiments used Python 3.11.15, NumPy 2.4.6 and Matplotlib 3.11.1.
-
-Environment preparation:
+Clone the repository and enter its directory:
 
 ```bash
-conda create -n rl python=3.11.15
-conda activate rl
-python -r requirement.txt
-```
-Project clone:
-
-```bash
-git clone https://github.com/shumu7Mushroom/RL_A1
+git clone https://github.com/shumu7Mushroom/RL_A1.git
 cd RL_A1
 ```
 
-## Reproduce the reported results
+Create a Python 3.11 environment and install the dependencies:
+
+```bash
+conda create -n rl_a1 python=3.11.15
+conda activate rl_a1
+python -m pip install -r requirement.txt
+```
+
+Dependencies are NumPy 2.4.6 and Matplotlib 3.11.1. No GPU or external dataset is required.
+
+Run all commands below from the repository directory containing the three scripts.
+
+## Run the tasks
 
 ```bash
 python task1_value_iteration.py
@@ -34,129 +37,60 @@ python task2_policy_iteration.py
 python task3_monte_carlo.py
 ```
 
-The commands create `results/task1/`, `results/task2/`, and `results/task3/` beside the scripts. 
+Each script can run independently. Task 3 runs all three training policies and then performs the fresh-episode evaluation for Table 2.
 
-Existing output files with the same names are overwritten. Each script supports `--output-dir`.
+The default Task 3 budget is 20,000 training episodes per policy and 10,000 evaluation episodes per tested policy. To reproduce the report's experiment, keep the embedded configuration unchanged and run the commands above without additional options.
 
-### Regenerate Table 2 only
+## Output locations
 
-After the default Task 3 command has saved final policies:
+| Task | Default directory | Main figures and tables |
+|---|---|---|
+| 1 | `results/task1/` | `value_iteration.pdf`, `value_iteration.png` |
+| 2 | `results/task2/` | `policy_iteration.pdf`, `policy_iteration.png`, `table1.csv` |
+| 3 | `results/task3/` | `exploration_sensitivity.pdf`, `exploration_sensitivity.png`, `table2.csv`, `table2.md` |
+
+The directories also contain JSON summaries, CSV histories and NumPy data files. Repeated runs overwrite files with the same names.
+
+To use a different output directory:
+
+```bash
+python task1_value_iteration.py --output-dir results/custom_task1
+python task2_policy_iteration.py --output-dir results/custom_task2
+python task3_monte_carlo.py --output-dir results/custom_task3
+```
+
+## Generate Table 2 without retraining
+
+After Task 3 has saved the final policies:
 
 ```bash
 python task3_monte_carlo.py --table2-only --test-episodes 10000 --test-seed 16832
 ```
 
-If training used an alternative output directory, supply the same directory with `--output-dir`. This evaluates the final ES greedy policy and the epsilon=0.05 policy without retraining or changing Q values. Both start at x0=80 and receive 10,000 fresh episodes, with test seeds 16832 and 16833. The epsilon-greedy policy retains exploration from the first action. Episodes run to actual exit without truncation.
+If training used a custom output directory, pass that same directory with `--output-dir`. The saved configuration must match the current configuration.
 
-Saved configuration, grid, feasible actions and final policies are validated before testing. The result includes hashes of the input training files for traceability.
-
-### Short run for checking execution
+## Run a shorter experiment
 
 ```bash
-python task3_monte_carlo.py --episodes 100 --test-episodes 100 --output-dir ../a1-quick-run
+python task3_monte_carlo.py --episodes 100 --test-episodes 100 --output-dir results/quick_run
 ```
 
-This is a separate experiment, not a reproduction of the reported results. `--episodes` must be at least 3 and creates up to six evenly spaced integer checkpoints; `--test-episodes` must be at least 2. To reevaluate those saved policies, also retain the training-budget override:
+This uses a separate output directory and does not reproduce the report's training budget. `--episodes` must be at least 3; `--test-episodes` must be at least 2. Supplying `--episodes` also changes the checkpoint schedule, even if its value is 20000.
+
+To evaluate that shorter run again, include the same training-budget option:
 
 ```bash
-python task3_monte_carlo.py --table2-only --episodes 100 --test-episodes 100 --output-dir ../a1-quick-run
+python task3_monte_carlo.py --table2-only --episodes 100 --test-episodes 100 --output-dir results/quick_run
 ```
 
-Use `python SCRIPT_NAME.py --help` to see the options for a script. Figures use a non-interactive backend; no display server is needed. If the Matplotlib cache directory is not writable, set `MPLCONFIGDIR` to a writable location.
+## Configuration and help
 
-## Shared market and portfolio settings
+Market parameters and algorithm settings are defined in the `Config` class inside each script. If changing the shared experiment settings, update all three scripts consistently and rerun the tasks.
 
-The embedded `Config` is identical in all three scripts. If changing an experiment, update it consistently in all scripts and rerun all tasks. Do not combine results from different configurations.
+View available command-line options:
 
-| Parameter | Default value |
-|---|---|
-| Stocks | 10, independent across stocks and weeks |
-| Up returns | 0.125 for stocks 1–5; 0.25 for stocks 6–10 |
-| Down returns | -0.125 for all stocks |
-| Up probabilities | 0.48, 0.50, 0.52, 0.54, 0.56, 0.58, 0.60, 0.62, 0.64, 0.66 |
-| L, x0, H | 40, 80, 120 |
-| Wealth grid | 40, 41, ..., 119 |
-| Utility parameter alpha | 0.02 |
-| Discount gamma | 0.95 |
-| VI stopping tolerance | 1e-10 |
-| PI absolute action-tie tolerance | 1e-12 |
-| MC exploration rates | Fixed 0.05 and 0.20 |
-| Training seeds: ES / epsilon=0.05 / epsilon=0.20 | 6832 / 6833 / 6834 |
-| Training budget per run | 20,000 complete episodes |
-| Default training checkpoints | 100, 500, 1000, 5000, 10000, 20000 |
-| Fresh evaluation budget per policy | 10,000 complete episodes |
-| Fresh evaluation seeds | 16832 / 16833 |
-
-Stock numbers below are one-based; action IDs are zero-based. Allocations specify amounts, not weights.
-
-| Action | Portfolio | Amounts invested | Total |
-|---:|---|---|---:|
-| 0 | defensive_32 | 8 each in stocks 1–4 | 32 |
-| 1 | balanced_40 | 8 each in stocks 1, 2, 6, 7, 8 | 40 |
-| 2 | diversified_64 | 8 each in stocks 1–8 | 64 |
-| 3 | growth_64 | 16 each in stocks 7–10 | 64 |
-| 4 | growth_80 | 16 each in stocks 6–10 | 80 |
-| 5 | growth_96 | 24 each in stocks 7–10 | 96 |
-
-Only actions affordable at current wealth are feasible. Remaining cash earns zero interest. A trade gives pre-projection wealth `y = x + a·Z` and reward `1-exp(-alpha*y)`. The reward includes the last exit trade and is not added to wealth. If `y<L`, the next state is Low; if `y>=H`, it is High. Otherwise wealth is projected down to the largest grid point not exceeding y, with no residual carried forward. Terminal continuation values are zero.
-
-The objective is discounted cumulative weekly utility, not terminal wealth alone. Faster upper exit is therefore not necessarily better. The known model enumerates all 1024 market outcomes.
-
-## What each task does
-
-### Task 1: value iteration
-
-Start from v0=0 and synchronously update all nonterminal states using the previous sweep's values. Stop when the maximum successive change is at most 1e-10. Recompute final action values and choose a greedy feasible portfolio, breaking exact ties by the smallest action ID. Save the full value vector, policy, convergence history, configuration and Figure 1.
-
-### Task 2: policy iteration
-
-Start with the smallest feasible action at every state. Evaluate each policy by solving `(I-gamma*P_pi)v=r_pi` with `numpy.linalg.solve`. Improve greedily, retaining the current action if it is within absolute tolerance 1e-12 of the maximum. Stop when the policy is unchanged.
-
-Save policy/value histories, Figure 2, and Table 1's initial, first-improved and final choices at selected wealth levels. Compute VI locally to compare final values using Bellman-residual error bounds, and report differing choices if present. The helper algorithms are embedded; no Task 1 import or saved output is needed.
-
-### Task 3: first-visit Monte Carlo control
-
-Train three independent runs, each with Q0=0 and zero visit counts. Initially choose the smallest feasible action; exact Q ties also select the smallest action ID.
-
-- Exploring starts (ES) samples uniformly from all feasible state–action pairs, executes that first action, then follows the current deterministic policy.
-- The two on-policy runs start at x0 and use their fixed epsilon-greedy policies from the first action. Random exploration covers all feasible actions, including the greedy action.
-
-Keep the policy fixed within an episode and simulate to exit. Compute discounted returns backward, but identify first visits in forward order. Each state–action pair contributes only its first-visit return to its incremental sample mean. Improve visited states after the episode; leave unvisited states unchanged.
-
-At checkpoints, evaluate frozen policies exactly under the known model: deterministic for ES, actual randomized epsilon-greedy for the other runs. Compare against a locally computed PI benchmark to generate Figure 3. Exact evaluation does not update Q. Finally run Table 2's fresh episodes with frozen final policies. Training snapshots are saved for analysis, but resuming training is not implemented.
-
-## Output files
-
-Paths below are relative to the chosen task output directory.
-
-| Task | Main files |
-|---|---|
-| 1 | `value_iteration.pdf`, `value_iteration.png`, `summary.json`, `history.csv`, `policy.csv`, `values_and_policy.npz` |
-| 2 | `policy_iteration.pdf`, `policy_iteration.png`, `table1.csv`, `summary.json`, `history.csv`, `policy.csv`, `values_and_policy.npz` |
-| 3 | `exploration_sensitivity.pdf`, `exploration_sensitivity.png`, `figure3_caption.txt`, `benchmark.npz`, `summary.json`, `table2.csv`, `table2.md`, `table2_summary.json` |
-
-Task 3 also creates `exploring_starts/`, `epsilon_0.05/`, and `epsilon_0.2/`. Each contains `checkpoints.csv`, `policy.csv`, `summary.json`, and `training.npz` with Q values, counts, policies, checkpoint snapshots and episode lengths. The two tested policies also have `test_episodes.npz` with fresh terminal states and lengths.
-
-Figure 3's companion caption identifies each run's greedy portfolio at x0 at its first and last checkpoints. Table 2's JSON includes exact absorption statistics as a cross-check; the table itself reports sampled fresh-episode outcomes.
-
-## Reference results
-
-| Method | Reported result |
-|---|---|
-| VI | 394 sweeps; v(x0)=16.6398846609; action 3 |
-| PI | 3 policy changes / 4 evaluations; v(x0)=16.6398846623; action 3 |
-
-The largest VI–PI value difference is approximately 1.62e-9, within the residual-based bound; final actions agree at every state.
-
-| Final MC policy | Value at x0 | Optimality gap |
-|---|---:|---:|
-| ES greedy | 16.5116908395 | 0.1281938229 |
-| epsilon-greedy, 0.05 | 15.7059044661 | 0.9339801963 |
-| epsilon-greedy, 0.20 | 13.4781243217 | 3.1617603406 |
-
-| Table 2 policy (10,000 fresh episodes each) | Low fraction | High fraction | Mean weeks |
-|---|---:|---:|---:|
-| ES greedy | 0.0000 | 1.0000 | 132.9412 |
-| epsilon-greedy, 0.05 | 0.0000 | 1.0000 | 87.1003 |
-
-Zero observed Low exits is not zero theoretical probability: the known model gives approximately 8.31e-10 and 3.60e-6, respectively. The MC comparisons use one seed per run and do not establish universal superiority or convergence. Use the recorded dependency versions and unchanged defaults for reproduction; floating-point details may vary across platforms.
+```bash
+python task1_value_iteration.py --help
+python task2_policy_iteration.py --help
+python task3_monte_carlo.py --help
+```
