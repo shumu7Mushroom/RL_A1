@@ -1,0 +1,3 @@
+# Ignore generated results, but keep this file.
+*
+!.gitignore
