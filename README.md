@@ -59,38 +59,5 @@ python task2_policy_iteration.py --output-dir results/custom_task2
 python task3_monte_carlo.py --output-dir results/custom_task3
 ```
 
-## Generate Table 2 without retraining
 
-After Task 3 has saved the final policies:
 
-```bash
-python task3_monte_carlo.py --table2-only --test-episodes 10000 --test-seed 16832
-```
-
-If training used a custom output directory, pass that same directory with `--output-dir`. The saved configuration must match the current configuration.
-
-## Run a shorter experiment
-
-```bash
-python task3_monte_carlo.py --episodes 100 --test-episodes 100 --output-dir results/quick_run
-```
-
-This uses a separate output directory and does not reproduce the report's training budget. `--episodes` must be at least 3; `--test-episodes` must be at least 2. Supplying `--episodes` also changes the checkpoint schedule, even if its value is 20000.
-
-To evaluate that shorter run again, include the same training-budget option:
-
-```bash
-python task3_monte_carlo.py --table2-only --episodes 100 --test-episodes 100 --output-dir results/quick_run
-```
-
-## Configuration and help
-
-Market parameters and algorithm settings are defined in the `Config` class inside each script. If changing the shared experiment settings, update all three scripts consistently and rerun the tasks.
-
-View available command-line options:
-
-```bash
-python task1_value_iteration.py --help
-python task2_policy_iteration.py --help
-python task3_monte_carlo.py --help
-```
